@@ -30,8 +30,7 @@ import static com.rld.unlimitedlogistics.CreateUnlimitedLogistics.LOGGER;
 public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
 
     @Unique
-    private int mode = 0;
-
+    private int create_Unlimited_Logistics$mode = 0;
 
     @Unique
     private int create_Unlimited_Logistics$getVaultMultiplier() {
@@ -40,12 +39,12 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
 
     @Unique
     private int create_Unlimited_Logistics$getModeMultiplier() {
-        return switch (mode) {
+        return switch (create_Unlimited_Logistics$mode) {
             case 0 -> 1;
             case 1 -> getFilter().getMaxStackSize();
             case 2 -> getFilter().getMaxStackSize()
                     * create_Unlimited_Logistics$getVaultMultiplier();
-            default -> throw new IllegalArgumentException("Invalid Mode: " + mode);
+            default -> throw new IllegalArgumentException("Invalid Mode: " + create_Unlimited_Logistics$mode);
         };
     }
 
@@ -59,7 +58,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             at = @At("STORE"),
             name = "demand"
     )
-    private int modifyRestockDemand(int original) {
+    private int modifyRestockDemand(int demand) {
         return create_Unlimited_Logistics$getModifiedDemand();
     }
 
@@ -116,8 +115,8 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             boolean ctrlDown,
             CallbackInfo ci
     ) {
-        mode = settings.row();
-        LOGGER.info("Row {} Value {} Mode {}", settings.row(), settings.value(), mode);
+        create_Unlimited_Logistics$mode = settings.row();
+        LOGGER.info("Row {} Value {} Mode {}", settings.row(), settings.value(), create_Unlimited_Logistics$mode);
     }
 
     @Inject(
@@ -135,7 +134,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             CallbackInfo ci,
             @Local(name = "panelTag") CompoundTag panelTag
     ) {
-        panelTag.putInt("Mode", mode);
+        panelTag.putInt("Mode", create_Unlimited_Logistics$mode);
     }
 
     @Inject(
@@ -152,7 +151,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             CallbackInfo ci,
             @Local(name = "panelTag") CompoundTag panelTag
     ) {
-        panelTag.putInt("Mode", mode);
+        panelTag.putInt("Mode", create_Unlimited_Logistics$mode);
     }
 
     @Inject(
@@ -170,7 +169,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             CallbackInfo ci,
             @Local(name = "panelTag") CompoundTag panelTag
     ) {
-        mode = panelTag.getInt("Mode");
+        create_Unlimited_Logistics$mode = panelTag.getInt("Mode");
     }
 
     /**
@@ -179,7 +178,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
      */
     @Overwrite
     public ValueSettingsBehaviour.ValueSettings getValueSettings() {
-        return new ValueSettingsBehaviour.ValueSettings(mode, count);
+        return new ValueSettingsBehaviour.ValueSettings(create_Unlimited_Logistics$mode, count);
     }
 
     @ModifyVariable(
@@ -188,7 +187,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             name = "inStorage"
     )
     public int modifyInStorage(
-            int is,
+            int inStorage,
             @Local(name = "levelInStorage") int levelInStorage
     ) {
         return levelInStorage / create_Unlimited_Logistics$getModeMultiplier();
@@ -200,7 +199,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             name = "stacks"
     )
     public String modifyStacks(String stacks) {
-        return switch (mode) {
+        return switch (create_Unlimited_Logistics$mode) {
             case 0 -> "";
             case 1 -> "▤";
             case 2 -> "▨";
@@ -213,7 +212,7 @@ public abstract class FactoryGaugeMixin extends FilteringBehaviourMixin {
             at = @At("STORE"),
             name = "demand"
     )
-    public int modifyDemand(int original) {
+    public int modifyDemand(int demand) {
         return create_Unlimited_Logistics$getModifiedDemand();
     }
 }

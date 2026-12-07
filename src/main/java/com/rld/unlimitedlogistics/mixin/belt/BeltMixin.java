@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,7 +40,7 @@ public abstract class BeltMixin extends HorizontalKineticBlockMixin {
         return null;
     }
 
-    @Unique private static final Property<BeltState> LIFTER = EnumProperty.create("lifter", BeltState.class);
+    @Unique private static final Property<BeltState> create_Unlimited_Logistics$LIFTER = EnumProperty.create("lifter", BeltState.class);
 
     @WrapOperation(
         method = "<init>",
@@ -49,7 +50,7 @@ public abstract class BeltMixin extends HorizontalKineticBlockMixin {
         )
     )
     private void wrapRegisterDefaultState(BeltBlock instance, BlockState state, Operation<Void> original) {
-        original.call(instance, state.setValue(LIFTER, BeltState.NONE));
+        original.call(instance, state.setValue(create_Unlimited_Logistics$LIFTER, BeltState.NONE));
     }
 
     @Inject(
@@ -62,32 +63,49 @@ public abstract class BeltMixin extends HorizontalKineticBlockMixin {
 
     )
     private void onCreateBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo ci) {
-        builder.add(LIFTER);
+        builder.add(create_Unlimited_Logistics$LIFTER);
     }
 
     @ModifyReturnValue(method = "canTransportObjects", at = @At("TAIL")) //makes it so vertical belts can transport items
     private static boolean modifyCanTransportObjects(boolean original, @Local(argsOnly = true) BlockState state) {
-        return state.getValue(SLOPE) != BeltSlope.VERTICAL || state.getValue(LIFTER) != BeltState.NONE;
+        return state.getValue(SLOPE) != BeltSlope.VERTICAL || state.getValue(create_Unlimited_Logistics$LIFTER) != BeltState.NONE;
     }
 
     //allows sheets to be used to create lifter belts
-    @Inject(method = "useItemOn", at = @At(value = "FIELD", target = "Lcom/simibubi/create/AllItems;WRENCH:Lcom/tterrag/registrate/util/entry/ItemEntry;", shift = At.Shift.BEFORE)) //code will be injected before BeltBlock line 249
+    @Inject(method = "useItemOn", at = @At(value = "FIELD", target = "Lcom/simibubi/create/AllItems;WRENCH:Lcom/tterrag/registrate/util/entry/ItemEntry;", shift = At.Shift.BEFORE, opcode = Opcodes.GETSTATIC)) //code will be injected before BeltBlock line 249
     private void onSheetUseItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<ItemInteractionResult> cir) {
         int sheetType = stack.is(AllItems.IRON_SHEET.get()) ? 0 : stack.is(AllItems.BRASS_SHEET.get()) ? 1 : 2; //0 == iron sheet, 1 == brass sheet, 2 == other;
-        if(sheetType < 2 && state.getValue(SLOPE) == BeltSlope.VERTICAL && state.getValue(LIFTER) == BeltState.NONE) { //if using a sheet on a vertical belt
+
+        if(sheetType < 2 && state.getValue(SLOPE) == BeltSlope.VERTICAL && state.getValue(create_Unlimited_Logistics$LIFTER) == BeltState.NONE) { //if using a sheet on a vertical belt
+
             if(!player.isCreative()) stack.shrink(1);
+
             BeltState type = sheetType == 0 ? BeltState.IRON_LIFTER : BeltState.BRASS_LIFTER;
-            for(BlockPos beltPos: getBeltChain(level, BeltHelper.getControllerBE(level, pos).getBlockPos()))
-                level.setBlockAndUpdate(beltPos, level.getBlockState(beltPos).setValue(LIFTER, type));
+
+            List<BlockPos> beltChain = getBeltChain(level, BeltHelper.getControllerBE(level, pos).getBlockPos());
+
+            assert beltChain != null;
+
+            for(BlockPos beltPos: beltChain) {
+                level.setBlockAndUpdate(beltPos, level.getBlockState(beltPos).setValue(create_Unlimited_Logistics$LIFTER, type));
+            }
         }
     }
 
     @Inject(method = "useItemOn", at = @At(value = "RETURN", ordinal = 3), cancellable = true)
     private void onWrenchUseItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<ItemInteractionResult> cir) {
-        BeltState lifterState = state.getValue(LIFTER);
+        BeltState lifterState = state.getValue(create_Unlimited_Logistics$LIFTER);
+
         if(lifterState != BeltState.NONE) { //If it's a lifter belt, wrenching it will remove the lifter property
-            for(BlockPos beltPos: getBeltChain(level, BeltHelper.getControllerBE(level, pos).getBlockPos()))
-                level.setBlockAndUpdate(beltPos, level.getBlockState(beltPos).setValue(LIFTER, BeltState.NONE));
+
+            List<BlockPos> beltChain = getBeltChain(level, BeltHelper.getControllerBE(level, pos).getBlockPos());
+
+            assert beltChain != null;
+
+            for(BlockPos beltPos: beltChain) {
+                level.setBlockAndUpdate(beltPos, level.getBlockState(beltPos).setValue(create_Unlimited_Logistics$LIFTER, BeltState.NONE));
+            }
+
             cir.setReturnValue(ItemInteractionResult.SUCCESS);
             if(lifterState == BeltState.IRON_LIFTER) player.addItem(AllItems.IRON_SHEET.asStack(1)); else player.addItem(AllItems.BRASS_SHEET.asStack(1));
             cir.cancel();

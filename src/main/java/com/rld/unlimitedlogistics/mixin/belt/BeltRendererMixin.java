@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(BeltRenderer.class)
 public class BeltRendererMixin {
     @ModifyVariable(method = "renderItems", at = @At(value = "STORE"), name = "verticality")
-    private int modifyVerticality(int value, @Local(argsOnly = true) BeltBlockEntity be) {
+    private int modifyVerticality(int verticality, @Local(argsOnly = true) BeltBlockEntity be) {
         BlockState state = be.getBlockState();
         return switch(state.getValue(BeltBlock.SLOPE)) {
             case UPWARD -> 1;
@@ -32,9 +32,9 @@ public class BeltRendererMixin {
 
     @ModifyVariable(method = "renderItem", at = @At("STORE"), name = "slopeAngle")
     private float modifySlopeAngle(
-        float value, @Local(name = "onSlope") boolean onSlope,
-        @Local(name = "tiltForward") boolean tiltForward,
-        @Local(argsOnly = true) BeltSlope slope
+            float slopeAngle, @Local(name = "onSlope") boolean onSlope,
+            @Local(name = "tiltForward") boolean tiltForward,
+            @Local(argsOnly = true) BeltSlope slope
     ) {
         if((!onSlope) || slope == BeltSlope.VERTICAL) return 0;
         return tiltForward ? -45 : 45;

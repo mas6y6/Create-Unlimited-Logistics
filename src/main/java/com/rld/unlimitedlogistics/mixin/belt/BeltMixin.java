@@ -72,7 +72,7 @@ public abstract class BeltMixin extends HorizontalKineticBlockMixin {
     }
 
     //allows sheets to be used to create lifter belts
-    @Inject(method = "useItemOn", at = @At(value = "FIELD", target = "Lcom/simibubi/create/AllItems;WRENCH:Lcom/tterrag/registrate/util/entry/ItemEntry;", shift = At.Shift.BEFORE, opcode = Opcodes.GETSTATIC)) //code will be injected before BeltBlock line 249
+    @Inject(method = "useItemOn", at = @At(value = "FIELD", target = "Lcom/simibubi/create/AllItems;WRENCH:Lcom/tterrag/registrate/util/entry/ItemEntry;", opcode = Opcodes.GETSTATIC)) //code will be injected before BeltBlock line 249
     private void onSheetUseItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<ItemInteractionResult> cir) {
         int sheetType = stack.is(AllItems.IRON_SHEET.get()) ? 0 : stack.is(AllItems.BRASS_SHEET.get()) ? 1 : 2; //0 == iron sheet, 1 == brass sheet, 2 == other;
 

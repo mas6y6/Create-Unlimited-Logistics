@@ -12,4 +12,5 @@ public abstract class FilteringBehaviourMixin {
     @Shadow public abstract int getAmount();
     @Shadow public int count;
     @Shadow public abstract ItemStack getFilter();
+    @Shadow public boolean upTo;
 }

@@ -1,0 +1,8 @@
+{
+  "createunlimitedlogistics.configuration.title": "Настройки Create: Unlimited Logistics",
+  "createunlimitedlogistics.configuration.section.createunlimitedlogistics.common.toml": "Настройки Create: Unlimited Logistics",
+  "createunlimitedlogistics.configuration.section.createunlimitedlogistics.common.toml.title": "Настройки Create: Unlimited Logistics",
+  "schedule.condition.threshold.vaults": "хранилищ",
+  "createunlimitedlogistics.configuration.slot_max": "Максимальное количество предметов в рецептных слотах фабричного контроллера",
+  "createunlimitedlogistics.configuration.bulk_mixing": "Если возможно, смешивать весь стак сразу"
+}
